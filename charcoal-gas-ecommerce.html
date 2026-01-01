@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+    <title>FuelHub - Charcoal & Gas Delivery</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a1a; color: #fff; }
+        
+        .header { background: linear-gradient(135deg, #2c1810 0%, #1a1a1a 100%); box-shadow: 0 4px 12px rgba(255,87,34,0.2); position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid #ff5722; }
+        .header-container { max-width: 1400px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
+        .logo { font-size: 1.75rem; font-weight: bold; background: linear-gradient(135deg, #ff5722, #ff9800); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .logo-icon { font-size: 2rem; }
+        
+        .nav-categories { display: flex; gap: 2rem; list-style: none; }
+        .nav-categories button { background: none; border: none; font-size: 1rem; color: #ccc; cursor: pointer; padding: 0.5rem 0; transition: all 0.3s; text-transform: capitalize; }
+        .nav-categories button:hover, .nav-categories button.active { color: #ff5722; font-weight: 600; border-bottom: 2px solid #ff5722; }
+        
+        .search-box { flex: 1; max-width: 400px; position: relative; }
+        .search-box input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 2px solid #333; background: #2a2a2a; color: #fff; border-radius: 8px; font-size: 0.95rem; transition: border-color 0.3s; }
+        .search-box input:focus { outline: none; border-color: #ff5722; }
+        .search-box input::placeholder { color: #888; }
+        .search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #ff5722; }
+        
+        .header-actions { display: flex; gap: 1rem; align-items: center; }
+        .icon-btn { background: #2a2a2a; border: 2px solid #333; cursor: pointer; position: relative; padding: 0.5rem; border-radius: 8px; transition: all 0.3s; font-size: 1.2rem; color: #ff5722; }
+        .icon-btn:hover { background: #ff5722; color: #fff; border-color: #ff5722; }
+        .badge { position: absolute; top: -5px; right: -5px; background: #ff5722; color: white; border-radius: 50%; width: 22px; height: 22px; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        
+        .main-content { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        
+        .hero-banner { background: linear-gradient(135deg, #ff5722 0%, #ff9800 100%); border-radius: 16px; padding: 3rem 2rem; margin-bottom: 2rem; text-align: center; box-shadow: 0 8px 24px rgba(255,87,34,0.3); }
+        .hero-banner h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .hero-banner p { font-size: 1.2rem; opacity: 0.95; }
+        
+        .filters { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap; background: #2a2a2a; padding: 1.5rem; border-radius: 12px; border: 2px solid #333; }
+        .filter-group { display: flex; align-items: center; gap: 1rem; }
+        .filters select { padding: 0.5rem 1rem; border: 2px solid #333; background: #1a1a1a; color: #fff; border-radius: 6px; font-size: 0.95rem; cursor: pointer; }
+        .filters select:focus { outline: none; border-color: #ff5722; }
+        .price-label { font-size: 0.9rem; color: #ff5722; font-weight: 600; }
+        
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+        .product-card { background: #2a2a2a; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.3); transition: all 0.3s; border: 2px solid #333; }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 12px 24px rgba(255,87,34,0.4); border-color: #ff5722; }
+        
+        .product-image { position: relative; height: 240px; background: linear-gradient(135deg, #2c1810 0%, #1a1a1a 100%); display: flex; align-items: center; justify-content: center; font-size: 6rem; }
+        .wishlist-btn { position: absolute; top: 0.75rem; right: 0.75rem; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 1.25rem; transition: all 0.3s; }
+        .wishlist-btn:hover { transform: scale(1.15); background: #ff5722; }
+        .wishlist-btn.active { background: #ff5722; color: #fff; }
+        
+        .stock-badge { position: absolute; top: 0.75rem; left: 0.75rem; background: #ff5722; color: white; padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px rgba(255,87,34,0.5); }
+        .delivery-badge { position: absolute; bottom: 0.75rem; left: 0.75rem; background: #4caf50; color: white; padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        
+        .product-info { padding: 1.5rem; }
+        .product-category { display: inline-block; background: #ff5722; color: #fff; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.75rem; text-transform: uppercase; }
+        .product-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: #fff; }
+        .product-description { font-size: 0.85rem; color: #aaa; margin-bottom: 0.75rem; }
+        .product-rating { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; font-size: 0.9rem; }
+        .reviews { color: #888; }
+        .product-price { font-size: 2rem; font-weight: bold; color: #ff5722; margin-bottom: 1rem; }
+        .product-unit { font-size: 0.85rem; color: #888; margin-left: 0.5rem; }
+        
+        .add-to-cart-btn { width: 100%; padding: 1rem; background: linear-gradient(135deg, #ff5722, #ff9800); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; text-transform: uppercase; box-shadow: 0 4px 12px rgba(255,87,34,0.3); }
+        .add-to-cart-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255,87,34,0.5); }
+        
+        .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; display: none; backdrop-filter: blur(4px); }
+        .cart-overlay.active { display: block; }
+        .cart-sidebar { position: fixed; right: -100%; top: 0; height: 100vh; width: 100%; max-width: 450px; background: #1a1a1a; box-shadow: -4px 0 24px rgba(0,0,0,0.5); transition: right 0.3s; z-index: 2001; overflow-y: auto; border-left: 2px solid #ff5722; }
+        .cart-sidebar.active { right: 0; }
+        
+        .cart-header { padding: 1.5rem; border-bottom: 2px solid #333; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #2c1810 0%, #1a1a1a 100%); }
+        .cart-header h2 { font-size: 1.5rem; color: #ff5722; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #ff5722; transition: transform 0.3s; }
+        .close-btn:hover { transform: rotate(90deg); }
+        
+        .cart-items { padding: 1.5rem; }
+        .cart-item { display: flex; gap: 1rem; padding: 1rem; border-bottom: 1px solid #333; background: #2a2a2a; border-radius: 8px; margin-bottom: 1rem; }
+        .cart-item-image { width: 80px; height: 80px; background: linear-gradient(135deg, #2c1810 0%, #1a1a1a 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; border: 2px solid #ff5722; }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-weight: 600; margin-bottom: 0.5rem; color: #fff; }
+        .cart-item-price { color: #ff5722; font-weight: bold; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        
+        .quantity-controls { display: flex; gap: 0.5rem; align-items: center; }
+        .quantity-btn { width: 32px; height: 32px; border: 2px solid #ff5722; background: #1a1a1a; color: #ff5722; border-radius: 6px; cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: all 0.3s; }
+        .quantity-btn:hover { background: #ff5722; color: #fff; }
+        .quantity { min-width: 40px; text-align: center; font-weight: 600; font-size: 1.1rem; color: #fff; }
+        .remove-btn { background: none; border: none; color: #ff5722; cursor: pointer; font-size: 1.5rem; transition: transform 0.3s; }
+        .remove-btn:hover { transform: scale(1.2); color: #ff3d00; }
+        
+        .cart-empty { text-align: center; padding: 4rem 2rem; color: #888; }
+        .cart-empty-icon { font-size: 5rem; margin-bottom: 1rem; opacity: 0.5; }
+        
+        .cart-summary { padding: 1.5rem; border-top: 2px solid #333; background: #2a2a2a; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: #ccc; }
+        .summary-row.total { font-size: 1.4rem; font-weight: bold; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #ff5722; color: #fff; }
+        .total .amount { color: #ff5722; }
+        .checkout-btn { width: 100%; padding: 1.25rem; background: linear-gradient(135deg, #ff5722, #ff9800); color: white; border: none; border-radius: 8px; font-size: 1.2rem; font-weight: 700; cursor: pointer; margin-top: 1rem; text-transform: uppercase; box-shadow: 0 4px 16px rgba(255,87,34,0.4); transition: all 0.3s; }
+        .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,87,34,0.6); }
+        
+        @media (max-width: 768px) {
+            .nav-categories { display: none; }
+            .search-box { max-width: none; order: 3; width: 100%; }
+            .hero-banner h1 { font-size: 1.8rem; }
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo"><span class="logo-icon">🔥</span>FuelHub</a>
+            <nav>
+                <ul class="nav-categories">
+                    <li><button class="active" data-category="all">All Products</button></li>
+                    <li><button data-category="charcoal">Charcoal</button></li>
+                    <li><button data-category="gas">Gas Cylinders</button></li>
+                    <li><button data-category="accessories">Accessories</button></li>
+                </ul>
+            </nav>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search for charcoal, gas...">
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="wishlistBtn">❤️<span class="badge" id="wishlistCount" style="display:none;">0</span></button>
+                <button class="icon-btn" id="userBtn">👤</button>
+                <button class="icon-btn" id="cartBtn">🛒<span class="badge" id="cartCount" style="display:none;">0</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="hero-banner">
+            <h1>🔥 Fast Fuel Delivery to Your Doorstep</h1>
+            <p>Premium Charcoal & Gas Cylinders - Same Day Delivery Available</p>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <span style="color:#ff5722;">🔽</span>
+                <select id="sortSelect">
+                    <option value="featured">Featured</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="price-label">Max Price:</span>
+                <input type="range" id="priceRange" min="0" max="5000" value="5000" style="accent-color:#ff5722;">
+                <span class="price-label" id="priceValue">KES 5000</span>
+            </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <p style="text-align:center;padding:2rem;color:#888;">Loading products...</p>
+        </div>
+    </main>
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 Your Cart</h2>
+            <button class="close-btn" id="closeCart">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-summary" id="cartSummary" style="display:none;">
+            <div class="summary-row"><span>Subtotal</span><span id="subtotal">KES 0.00</span></div>
+            <div class="summary-row"><span>Delivery Fee</span><span>KES 200.00</span></div>
+            <div class="summary-row total"><span>Total</span><span class="amount" id="total">KES 0.00</span></div>
+            <button class="checkout-btn" id="checkoutBtn">🚚 Place Order</button>
+        </div>
+    </aside>
+
+    <script>
+        const API_URL = 'http://localhost/ecommerce-api/api';
+        
+        const api = {
+            async get(endpoint) {
+                try {
+                    const res = await fetch(`${API_URL}${endpoint}`);
+                    return await res.json();
+                } catch (e) {
+                    console.error('API Error:', e);
+                    return null;
+                }
+            },
+            async post(endpoint, data) {
+                try {
+                    const res = await fetch(`${API_URL}${endpoint}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    return await res.json();
+                } catch (e) {
+                    console.error('API Error:', e);
+                    return null;
+                }
+            }
+        };
+
+        class App {
+            constructor() {
+                this.products = [];
+                this.cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                this.wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+                this.user = JSON.parse(localStorage.getItem('user') || 'null');
+                this.category = 'all';
+                this.search = '';
+                this.sort = 'featured';
+                this.maxPrice = 5000;
+                this.init();
+            }
+
+            async init() {
+                await this.loadProducts();
+                this.setupEvents();
+                this.render();
+                this.updateCart();
+                this.updateUser();
+            }
+
+            async loadProducts() {
+                const data = await api.get('/products/read.php');
+                this.products = data?.records || [
+                    {id:1, name:'Premium Hardwood Charcoal', price:350, category:'charcoal', image_url:'🪵', rating:4.8, reviews_count:245, stock:45, description:'High-quality hardwood charcoal, perfect for BBQ', unit:'per 5kg bag'},
+                    {id:2, name:'Restaurant Grade Charcoal', price:650, category:'charcoal', image_url:'🔥', rating:4.9, reviews_count:189, stock:6, description:'Extra hot burning, ideal for restaurants', unit:'per 10kg bag'},
+                    {id:3, name:'6kg LPG Gas Cylinder', price:1200, category:'gas', image_url:'🛢️', rating:4.7, reviews_count:432, stock:25, description:'Standard 6kg cooking gas cylinder', unit:'per cylinder'},
+                    {id:4, name:'13kg LPG Gas Cylinder', price:2400, category:'gas', image_url:'⛽', rating:4.8, reviews_count:367, stock:18, description:'Large 13kg cylinder for extended use', unit:'per cylinder'},
+                    {id:5, name:'Coconut Shell Charcoal', price:280, category:'charcoal', image_url:'🥥', rating:4.6, reviews_count:156, stock:32, description:'Eco-friendly coconut charcoal', unit:'per 3kg bag'},
+                    {id:6, name:'Gas Cylinder Regulator', price:450, category:'accessories', image_url:'⚙️', rating:4.5, reviews_count:98, stock:50, description:'Universal gas cylinder regulator with safety valve', unit:'per piece'},
+                    {id:7, name:'BBQ Charcoal Briquettes', price:420, category:'charcoal', image_url:'🍖', rating:4.7, reviews_count:203, stock:40, description:'Long-lasting charcoal briquettes', unit:'per 4kg bag'},
+                    {id:8, name:'Portable Gas Burner', price:850, category:'accessories', image_url:'🔦', rating:4.6, reviews_count:142, stock:22, description:'Compact single burner with carry case', unit:'per piece'},
+                ];
+                this.render();
+            }
+
+            setupEvents() {
+                document.getElementById('cartBtn').onclick = () => this.toggleCart(true);
+                document.getElementById('closeCart').onclick = () => this.toggleCart(false);
+                document.getElementById('cartOverlay').onclick = () => this.toggleCart(false);
+                document.getElementById('searchInput').oninput = (e) => { this.search = e.target.value; this.render(); };
+                document.getElementById('sortSelect').onchange = (e) => { this.sort = e.target.value; this.render(); };
+                document.getElementById('priceRange').oninput = (e) => {
+                    this.maxPrice = parseInt(e.target.value);
+                    document.getElementById('priceValue').textContent = 'KES ' + this.maxPrice;
+                    this.render();
+                };
+                document.getElementById('checkoutBtn').onclick = () => this.checkout();
+                document.getElementById('userBtn').onclick = () => this.user ? this.logout() : this.login();
+                document.querySelectorAll('[data-category]').forEach(btn => {
+                    btn.onclick = (e) => {
+                        document.querySelectorAll('[data-category]').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.category = e.target.dataset.category;
+                        this.render();
+                    };
+                });
+            }
+
+            render() {
+                const filtered = this.products.filter(p => 
+                    (this.category === 'all' || p.category === this.category) &&
+                    p.name.toLowerCase().includes(this.search.toLowerCase()) &&
+                    parseFloat(p.price) <= this.maxPrice
+                ).sort((a,b) => {
+                    if (this.sort === 'price-low') return parseFloat(a.price) - parseFloat(b.price);
+                    if (this.sort === 'price-high') return parseFloat(b.price) - parseFloat(a.price);
+                    if (this.sort === 'rating') return parseFloat(b.rating) - parseFloat(a.rating);
+                    return 0;
+                });
+
+                document.getElementById('productsGrid').innerHTML = filtered.length ? filtered.map(p => `
+                    <div class="product-card">
+                        <div class="product-image">
+                            ${p.image_url||'📦'}
+                            <button class="wishlist-btn" onclick="app.toggleWish(${p.id})">
+                                ${this.wishlist.includes(p.id)?'❤️':'🤍'}
+                            </button>
+                            ${p.stock<10?`<span class="stock-badge">⚠️ Only ${p.stock} left</span>`:''}
+                            <span class="delivery-badge">🚚 Fast Delivery</span>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">${p.category}</span>
+                            <h3 class="product-title">${p.name}</h3>
+                            <p class="product-description">${p.description||''}</p>
+                            <div class="product-rating">
+                                <span>⭐</span><span>${p.rating}</span>
+                                <span class="reviews">(${p.reviews_count||0} reviews)</span>
+                            </div>
+                            <div class="product-price">KES ${parseFloat(p.price).toFixed(2)}<span class="product-unit">${p.unit||''}</span></div>
+                            <button class="add-to-cart-btn" onclick="app.addCart(${p.id})">🛒 Add to Cart</button>
+                        </div>
+                    </div>
+                `).join('') : '<p style="text-align:center;padding:2rem;color:#888;grid-column:1/-1;">No products found</p>';
+            }
+
+            addCart(id) {
+                const p = this.products.find(x => x.id === id);
+                const existing = this.cart.find(x => x.id === id);
+                if (existing) existing.quantity++;
+                else this.cart.push({...p, quantity:1});
+                this.saveCart();
+                this.updateCart();
+            }
+
+            removeCart(id) {
+                this.cart = this.cart.filter(x => x.id !== id);
+                this.saveCart();
+                this.updateCart();
+            }
+
+            updateQty(id, delta) {
+                const item = this.cart.find(x => x.id === id);
+                if (item) {
+                    item.quantity += delta;
+                    if (item.quantity <= 0) this.removeCart(id);
+                    else { this.saveCart(); this.updateCart(); }
+                }
+            }
+
+            updateCart() {
+                const count = this.cart.reduce((s,x) => s + x.quantity, 0);
+                const badge = document.getElementById('cartCount');
+                badge.style.display = count > 0 ? 'flex' : 'none';
+                badge.textContent = count;
+
+                const items = document.getElementById('cartItems');
+                const summary = document.getElementById('cartSummary');
+
+                if (!this.cart.length) {
+                    items.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Your cart is empty</p></div>';
+                    summary.style.display = 'none';
+                } else {
+                    items.innerHTML = this.cart.map(x => `
+                        <div class="cart-item">
+                            <div class="cart-item-image">${x.image_url||'📦'}</div>
+                            <div class="cart-item-info">
+                                <div class="cart-item-title">${x.name}</div>
+                                <div class="cart-item-price">KES ${parseFloat(x.price).toFixed(2)}</div>
+                                <div class="quantity-controls">
+                                    <button class="quantity-btn" onclick="app.updateQty(${x.id},-1)">-</button>
+                                    <span class="quantity">${x.quantity}</span>
+                                    <button class="quantity-btn" onclick="app.updateQty(${x.id},1)">+</button>
+                                </div>
+                            </div>
+                            <button class="remove-btn" onclick="app.removeCart(${x.id})">✕</button>
+                        </div>
+                    `).join('');
+
+                    const sub = this.cart.reduce((s,x) => s + (parseFloat(x.price) * x.quantity), 0);
+                    document.getElementById('subtotal').textContent = 'KES ' + sub.toFixed(2);
+                    document.getElementById('total').textContent = 'KES ' + (sub + 200).toFixed(2);
+                    summary.style.display = 'block';
+                }
+            }
+
+            toggleWish(id) {
+                if (this.wishlist.includes(id)) this.wishlist = this.wishlist.filter(x => x !== id);
+                else this.wishlist.push(id);
+                localStorage.setItem('wishlist', JSON.stringify(this.wishlist));
+                const badge = document.getElementById('wishlistCount');
+                badge.style.display = this.wishlist.length ? 'flex' : 'none';
+                badge.textContent = this.wishlist.length;
+                this.render();
+            }
+
+            toggleCart(show) {
+                document.getElementById('cartSidebar').classList.toggle('active', show);
+                document.getElementById('cartOverlay').classList.toggle('active', show);
+            }
+
+            async checkout() {
+                if (!this.cart.length) return alert('Cart is empty!');
+                if (!this.user) return alert('Please login to place an order!');
+
+                const total = this.cart.reduce((s,x) => s + (parseFloat(x.price) * x.quantity), 0) + 200;
+                const result = await api.post('/orders/create.php', {
+                    user_id: this.user.id,
+                    total_amount: total,
+                    shipping_address: 'Default Address',
+                    items: this.cart.map(x => ({product_id:x.id, quantity:x.quantity, price:x.price}))
+                });
+
+                if (result?.order_id) {
+                    alert('🎉 Order placed successfully! Order ID: ' + result.order_id + '\n\nExpected delivery: 2-4 hours');
+                    this.cart = [];
+                    this.saveCart();
+                    this.updateCart();
+                    this.toggleCart(false);
+                } else alert('❌ Order failed! Please try again.');
+            }
+
+            async login() {
+                const email = prompt('Enter your email:');
+                const password = prompt('Enter your password:');
+                if (!email || !password) return;
+
+                const result = await api.post('/users/login.php', {email
